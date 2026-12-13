@@ -1,0 +1,329 @@
+
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Upload Resource - Academic Resource Hub</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    />
+
+    <style>
+        body {
+            background-color: #f5f7fb;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #333;
+        }
+
+        .navbar {
+            background-color: #173b70;
+            padding: 15px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .navbar-brand {
+            font-size: 21px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .navbar-brand:hover {
+            color: #a9d0ff;
+        }
+
+        .home-btn {
+            background-color: white;
+            color: #173b70;
+            border: none;
+            border-radius: 7px;
+            padding: 8px 18px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .home-btn:hover {
+            background-color: #e5efff;
+            color: #173b70;
+        }
+
+        .upload-section {
+            padding: 45px 15px;
+        }
+
+        .upload-card {
+            max-width: 720px;
+            margin: auto;
+            background-color: white;
+            padding: 38px;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .upload-icon {
+            width: 65px;
+            height: 65px;
+            background-color: #eaf1fb;
+            color: #173b70;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 29px;
+            margin: 0 auto 18px;
+        }
+
+        .upload-title {
+            color: #173b70;
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-control,
+        .form-select {
+            padding: 11px 12px;
+            border-radius: 7px;
+            border: 1px solid #ced4da;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #173b70;
+            box-shadow: 0 0 0 3px rgba(23, 59, 112, 0.12);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+        }
+
+        .file-info {
+            color: #777;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .upload-btn {
+            background-color: #173b70;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 7px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .upload-btn:hover {
+            background-color: #28558f;
+            color: white;
+        }
+
+        .back-link {
+            color: #173b70;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: #28558f;
+            text-decoration: underline;
+        }
+
+        footer {
+            background-color: #122f59;
+            color: #dce6f5;
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 576px) {
+            .upload-card {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                📚 Academic Resource Hub
+            </a>
+
+            <a href="/" class="home-btn">
+                Home
+            </a>
+        </div>
+    </nav>
+
+    <!-- Upload Section -->
+    <section class="upload-section">
+
+        <div class="upload-card">
+
+            <div class="upload-icon">📤</div>
+
+            <h2 class="upload-title">
+                Upload Academic Resource
+            </h2>
+
+            <p class="upload-subtitle">
+                Share your study materials with the academic community.
+            </p>
+
+            <!-- Success Message -->
+            <div th:if="${successMessage}"
+                 class="alert alert-success"
+                 th:text="${successMessage}">
+            </div>
+
+            <!-- Error Message -->
+            <div th:if="${errorMessage}"
+                 class="alert alert-danger"
+                 th:text="${errorMessage}">
+            </div>
+
+            <!-- Upload Form -->
+            <form th:action="@{/upload}"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <div class="mb-3">
+                    <label class="form-label">Resource Title</label>
+
+                    <input
+                        type="text"
+                        name="title"
+                        class="form-control"
+                        placeholder="Enter resource title"
+                        required
+                    />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+
+                    <textarea
+                        name="description"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Describe the resource"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Subject</label>
+
+                    <input
+                        type="text"
+                        name="subject"
+                        class="form-control"
+                        placeholder="Enter subject"
+                        required
+                    />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Semester</label>
+
+                    <select name="semester" class="form-select" required>
+                        <option value="">Select Semester</option>
+                        <option value="Semester 1">Semester 1</option>
+                        <option value="Semester 2">Semester 2</option>
+                        <option value="Semester 3">Semester 3</option>
+                        <option value="Semester 4">Semester 4</option>
+                        <option value="Semester 5">Semester 5</option>
+                        <option value="Semester 6">Semester 6</option>
+                        <option value="Semester 7">Semester 7</option>
+                        <option value="Semester 8">Semester 8</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Department</label>
+
+                    <input
+                        type="text"
+                        name="department"
+                        class="form-control"
+                        placeholder="Enter department"
+                        required
+                    />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Resource Category</label>
+
+                    <select name="category" class="form-select" required>
+                        <option value="">Select Category</option>
+                        <option value="Study Notes">Study Notes</option>
+                        <option value="Question Papers">Question Papers</option>
+                        <option value="Presentations">Presentations</option>
+                        <option value="Reference Materials">Reference Materials</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Choose File</label>
+
+                    <input
+                        type="file"
+                        name="file"
+                        class="form-control"
+                        accept=".pdf,.doc,.docx,.ppt,.pptx"
+                        required
+                    />
+
+                    <div class="file-info">
+                        Allowed formats: PDF, DOC, DOCX, PPT, PPTX.
+                        Maximum file size: 20 MB.
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="btn upload-btn w-100">
+                    Upload Resource
+                </button>
+
+            </form>
+
+            <div class="text-center mt-4">
+                <a href="/" class="back-link">
+                    ← Back to Home
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p class="mb-0">
+            © 2026 Academic Resource Hub. All Rights Reserved.
+        </p>
+    </footer>
+
+</body>
+</html>

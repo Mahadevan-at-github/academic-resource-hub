@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Academic Resources - Academic Resource Hub</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background-color: #f5f7fb;
+        font-family: Arial, sans-serif;
+        color: #333;
+      }
+
+      .navbar {
+        background-color: #173b70;
+        padding: 14px 0;
+      }
+
+      .navbar-brand {
+        font-weight: 700;
+        font-size: 21px;
+      }
+
+      .home-btn {
+        background-color: white;
+        color: #173b70;
+        border: none;
+        font-weight: 600;
+        padding: 8px 18px;
+        border-radius: 7px;
+      }
+
+      .home-btn:hover {
+        background-color: #eaf1fb;
+        color: #173b70;
+      }
+
+      .page-header {
+        background-color: #173b70;
+        color: white;
+        padding: 50px 20px;
+        text-align: center;
+      }
+
+      .page-header h1 {
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+
+      .page-header p {
+        margin-bottom: 0;
+        color: #dce7f7;
+      }
+
+      .content-section {
+        max-width: 1150px;
+      }
+
+      .filter-panel {
+        background-color: white;
+        padding: 25px;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 35px;
+      }
+
+      .section-label {
+        font-weight: 700;
+        color: #173b70;
+        margin-bottom: 12px;
+      }
+
+      .form-control,
+      .form-select {
+        padding: 12px;
+        border-radius: 8px;
+        border-color: #dce2eb;
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        border-color: #173b70;
+        box-shadow: 0 0 0 3px rgba(23, 59, 112, 0.12);
+      }
+
+      .filter-btn {
+        border-radius: 8px;
+        padding: 9px 15px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .btn-primary {
+        background-color: #173b70;
+        border-color: #173b70;
+      }
+
+      .btn-primary:hover {
+        background-color: #28558f;
+        border-color: #28558f;
+      }
+
+      .btn-success {
+        background-color: #26734d;
+        border-color: #26734d;
+      }
+
+      .btn-success:hover {
+        background-color: #1d5c3d;
+        border-color: #1d5c3d;
+      }
+
+      .btn-outline-primary {
+        color: #173b70;
+        border-color: #173b70;
+      }
+
+      .btn-outline-primary:hover {
+        background-color: #173b70;
+        border-color: #173b70;
+        color: white;
+      }
+
+      .resource-heading {
+        font-weight: 700;
+        color: #173b70;
+      }
+
+      .resource-card {
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        height: 100%;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .resource-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 9px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .resource-card .card-body {
+        padding: 22px;
+      }
+
+      .resource-category {
+        display: inline-block;
+        background-color: #eaf1fb;
+        color: #173b70;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 20px;
+      }
+
+      .resource-card .card-title {
+        font-weight: 700;
+        color: #173b70;
+        overflow-wrap: anywhere;
+      }
+
+      .resource-description {
+        color: #667085;
+        min-height: 45px;
+        overflow-wrap: anywhere;
+      }
+
+      .resource-details {
+        font-size: 14px;
+        line-height: 1.8;
+        color: #667085;
+      }
+
+      .resource-details strong {
+        color: #344054;
+      }
+
+      .download-btn {
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 10px;
+      }
+
+      .empty-message {
+        background-color: white;
+        border: 1px dashed #b6c9e8;
+        border-radius: 14px;
+        padding: 40px 20px;
+        color: #667085;
+      }
+
+      footer {
+        background-color: #122f59;
+        color: white;
+        text-align: center;
+        padding: 20px;
+        margin-top: 60px;
+      }
+
+      @media (max-width: 576px) {
+        .page-header {
+          padding: 40px 15px;
+        }
+
+        .filter-panel {
+          padding: 18px;
+        }
+
+        .page-header h1 {
+          font-size: 27px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="/"> 📚 Academic Resource Hub </a>
+
+        <a href="/" class="btn home-btn btn-sm"> ← Home </a>
+      </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+      <h1>Academic Resources</h1>
+      <p>Discover, explore and download academic study materials.</p>
+    </section>
+
+    <div class="container content-section my-5">
+      <!-- Search and Filters -->
+      <div class="filter-panel">
+        <h5 class="section-label">Find Your Resources</h5>
+
+        <!-- Search by Title -->
+        <form action="/search" method="get" class="mb-4">
+          <label class="form-label fw-semibold">
+            Search by Resource Title
+          </label>
+
+          <div class="input-group">
+            <input
+              type="text"
+              name="keyword"
+              class="form-control"
+              placeholder="Enter resource title..."
+              th:value="${keyword}"
+            />
+
+            <button class="btn btn-primary px-4" type="submit">Search</button>
+          </div>
+        </form>
+
+        <!-- Search by Subject -->
+        <form action="/search/subject" method="get" class="mb-4">
+          <label class="form-label fw-semibold"> Search by Subject </label>
+
+          <div class="input-group">
+            <input
+              type="text"
+              name="subject"
+              class="form-control"
+              placeholder="Example: Java, Mathematics..."
+              th:value="${subject}"
+              required
+            />
+
+            <button type="submit" class="btn btn-success">
+              Search Subject
+            </button>
+          </div>
+        </form>
+
+        <hr class="my-4" />
+
+        <!-- Category Filter -->
+        <label class="section-label d-block"> Browse by Category </label>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/resources" class="btn btn-outline-primary filter-btn">
+            All Resources
+          </a>
+
+          <a
+            href="/resources/category?category=Study%20Notes"
+            class="btn btn-outline-primary filter-btn"
+          >
+            Study Notes
+          </a>
+
+          <a
+            href="/resources/category?category=Question%20Papers"
+            class="btn btn-outline-primary filter-btn"
+          >
+            Question Papers
+          </a>
+
+          <a
+            href="/resources/category?category=Presentations"
+            class="btn btn-outline-primary filter-btn"
+          >
+            Presentations
+          </a>
+
+          <a
+            href="/resources/category?category=Reference%20Materials"
+            class="btn btn-outline-primary filter-btn"
+          >
+            Reference Materials
+          </a>
+        </div>
+
+        <hr class="my-4" />
+
+        <!-- Semester Filter -->
+        <form action="/resources/semester" method="get">
+          <label class="section-label"> Filter by Semester </label>
+
+          <div class="input-group">
+            <select name="semester" class="form-select" required>
+              <option value="">Select Semester</option>
+
+              <option
+                value="Semester 1"
+                th:selected="${selectedSemester == 'Semester 1'}"
+              >
+                Semester 1
+              </option>
+
+              <option
+                value="Semester 2"
+                th:selected="${selectedSemester == 'Semester 2'}"
+              >
+                Semester 2
+              </option>
+
+              <option
+                value="Semester 3"
+                th:selected="${selectedSemester == 'Semester 3'}"
+              >
+                Semester 3
+              </option>
+
+              <option
+                value="Semester 4"
+                th:selected="${selectedSemester == 'Semester 4'}"
+              >
+                Semester 4
+              </option>
+
+              <option
+                value="Semester 5"
+                th:selected="${selectedSemester == 'Semester 5'}"
+              >
+                Semester 5
+              </option>
+
+              <option
+                value="Semester 6"
+                th:selected="${selectedSemester == 'Semester 6'}"
+              >
+                Semester 6
+              </option>
+
+              <option
+                value="Semester 7"
+                th:selected="${selectedSemester == 'Semester 7'}"
+              >
+                Semester 7
+              </option>
+
+              <option
+                value="Semester 8"
+                th:selected="${selectedSemester == 'Semester 8'}"
+              >
+                Semester 8
+              </option>
+            </select>
+
+            <button type="submit" class="btn btn-primary px-4">
+              Apply Filter
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Available Resources -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="resource-heading mb-0">Available Resources</h4>
+
+        <span class="text-muted small"> Academic Materials </span>
+      </div>
+
+      <!-- Resource Cards -->
+      <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4" th:each="resource : ${resources}">
+          <div class="card resource-card">
+            <div class="card-body d-flex flex-column">
+              <div class="mb-3">
+                <span
+                  class="resource-category"
+                  th:text="${resource.category}"
+                ></span>
+              </div>
+
+              <h5 class="card-title" th:text="${resource.title}"></h5>
+
+              <p
+                class="resource-description"
+                th:text="${resource.description}"
+              ></p>
+
+              <hr />
+
+              <div class="resource-details mb-3">
+                <div>
+                  <strong>Subject:</strong>
+                  <span th:text="${resource.subject}"></span>
+                </div>
+
+                <div>
+                  <strong>Semester:</strong>
+                  <span th:text="${resource.semester}"></span>
+                </div>
+
+                <div>
+                  <strong>Department:</strong>
+                  <span th:text="${resource.department}"></span>
+                </div>
+              </div>
+
+              <div class="mt-auto">
+                <a
+                  th:href="@{/download/{id}(id=${resource.id})}"
+                  class="btn btn-primary w-100 download-btn"
+                >
+                  ⬇ Download Resource
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty Message -->
+      <div
+        th:if="${#lists.isEmpty(resources)}"
+        class="empty-message text-center mt-4"
+      >
+        <h5 class="fw-bold">No Resources Found</h5>
+
+        <p class="mb-3">No approved resources match your search or filter.</p>
+
+        <a href="/resources" class="btn btn-outline-primary">
+          View All Resources
+        </a>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p class="mb-0">© 2026 Academic Resource Hub. All Rights Reserved.</p>
+    </footer>
+  </body>
+</html>

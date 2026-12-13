@@ -1,0 +1,586 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Admin Dashboard - Academic Resource Hub</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background-color: #f5f7fb;
+        font-family: Arial, sans-serif;
+        color: #333;
+      }
+
+      .navbar {
+        background-color: #173b70;
+        padding: 15px 0;
+      }
+
+      .navbar-brand {
+        font-weight: bold;
+        letter-spacing: 0.3px;
+      }
+
+      .home-btn {
+        background-color: white;
+        color: #173b70;
+        border: none;
+        font-weight: 600;
+        padding: 8px 20px;
+        border-radius: 7px;
+      }
+
+      .home-btn:hover {
+        background-color: #eaf1fb;
+        color: #173b70;
+      }
+
+      .dashboard-header {
+        background-color: #173b70;
+        color: white;
+        padding: 45px 15px;
+        text-align: center;
+      }
+
+      .dashboard-header h1 {
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .dashboard-header p {
+        color: #dce7f7;
+        margin-bottom: 0;
+      }
+
+      .section-title {
+        color: #173b70;
+        font-weight: 700;
+        margin-bottom: 22px;
+      }
+
+      .stat-card {
+        border: none;
+        border-radius: 12px;
+        color: white;
+        min-height: 125px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+        transition: transform 0.2s;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-4px);
+      }
+
+      .stat-card .card-body {
+        padding: 22px;
+      }
+
+      .stat-card h6 {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+
+      .stat-card h2 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 0;
+      }
+
+      .stat-users {
+        background-color: #173b70;
+      }
+
+      .stat-resources {
+        background-color: #28558f;
+      }
+
+      .stat-pending {
+        background-color: #b7791f;
+      }
+
+      .stat-approved {
+        background-color: #26734d;
+      }
+
+      .stat-rejected {
+        background-color: #a83245;
+      }
+
+      .resource-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+        transition: transform 0.2s;
+      }
+
+      .resource-card:hover {
+        transform: translateY(-3px);
+      }
+
+      .resource-card h5 {
+        color: #173b70;
+        font-weight: 700;
+      }
+
+      .resource-card p {
+        margin-bottom: 10px;
+        overflow-wrap: anywhere;
+      }
+
+      .resource-details {
+        color: #555;
+        font-size: 14px;
+      }
+
+      .btn-approve {
+        background-color: #26734d;
+        color: white;
+        border: none;
+      }
+
+      .btn-approve:hover {
+        background-color: #1d5c3d;
+        color: white;
+      }
+
+      .btn-reject {
+        background-color: #a83245;
+        color: white;
+        border: none;
+      }
+
+      .btn-reject:hover {
+        background-color: #842637;
+        color: white;
+      }
+
+      .btn-download {
+        background-color: #173b70;
+        color: white;
+        border: none;
+      }
+
+      .btn-download:hover {
+        background-color: #28558f;
+        color: white;
+      }
+
+      .btn-delete {
+        background-color: #a83245;
+        color: white;
+        border: none;
+      }
+
+      .btn-delete:hover {
+        background-color: #842637;
+        color: white;
+      }
+
+      .content-card {
+        background-color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      }
+
+      .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+      }
+
+      .table thead th {
+        background-color: #173b70;
+        color: white;
+        font-weight: 600;
+        padding: 14px;
+        white-space: nowrap;
+      }
+
+      .table tbody td {
+        padding: 13px;
+        color: #444;
+      }
+
+      .table tbody tr:hover {
+        background-color: #f5f8fd;
+      }
+
+      .status-badge {
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+      }
+
+      .approved-badge {
+        background-color: #d1e7dd;
+        color: #0f5132;
+      }
+
+      .role-badge {
+        background-color: #eaf1fb;
+        color: #173b70;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+      }
+
+      .empty-message {
+        background-color: #eaf1fb;
+        color: #173b70;
+        border: none;
+        border-radius: 9px;
+        padding: 16px 20px;
+      }
+
+      .success-message {
+        border-radius: 9px;
+      }
+
+      .footer {
+        background-color: #122f59;
+        color: white;
+        padding: 18px 0;
+        text-align: center;
+        margin-top: 60px;
+      }
+
+      @media (max-width: 576px) {
+        .dashboard-header {
+          padding: 35px 15px;
+        }
+
+        .dashboard-header h1 {
+          font-size: 27px;
+        }
+
+        .content-card {
+          padding: 14px;
+        }
+
+        .stat-card h2 {
+          font-size: 27px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="/"> Academic Resource Hub </a>
+
+        <a href="/" class="btn home-btn"> Home </a>
+      </div>
+    </nav>
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+      <div class="container">
+        <h1>Administrator Dashboard</h1>
+
+        <p>
+          Manage users, review academic resources and monitor platform activity.
+        </p>
+      </div>
+    </div>
+
+    <!-- Dashboard Statistics -->
+    <div class="container mt-5 mb-5">
+      <h3 class="section-title">Dashboard Overview</h3>
+
+      <div class="row g-3">
+        <div class="col-12 col-sm-6 col-lg-4 col-xl">
+          <div class="card stat-card stat-users">
+            <div class="card-body">
+              <h6>Total Users</h6>
+              <h2 th:text="${totalUsers}">0</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4 col-xl">
+          <div class="card stat-card stat-resources">
+            <div class="card-body">
+              <h6>Total Resources</h6>
+              <h2 th:text="${totalResources}">0</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4 col-xl">
+          <div class="card stat-card stat-pending">
+            <div class="card-body">
+              <h6>Pending Resources</h6>
+              <h2 th:text="${pendingCount}">0</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4 col-xl">
+          <div class="card stat-card stat-approved">
+            <div class="card-body">
+              <h6>Approved Resources</h6>
+              <h2 th:text="${approvedCount}">0</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4 col-xl">
+          <div class="card stat-card stat-rejected">
+            <div class="card-body">
+              <h6>Rejected Resources</h6>
+              <h2 th:text="${rejectedCount}">0</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container my-5">
+      <!-- Success Message -->
+      <div
+        th:if="${successMessage}"
+        class="alert alert-success success-message"
+        th:text="${successMessage}"
+      ></div>
+
+      <!-- Pending Resource Approvals -->
+      <h3 class="section-title">Pending Resource Approvals</h3>
+
+      <div
+        th:if="${#lists.isEmpty(pendingResources)}"
+        class="alert empty-message"
+      >
+        No pending resources available.
+      </div>
+
+      <div class="row g-4 mb-5">
+        <div class="col-12 col-lg-6" th:each="resource : ${pendingResources}">
+          <div class="card resource-card h-100">
+            <div class="card-body p-4">
+              <h5 class="mb-3" th:text="${resource.title}"></h5>
+
+              <p class="text-muted" th:text="${resource.description}"></p>
+
+              <div class="resource-details">
+                <p>
+                  <strong>Subject:</strong>
+                  <span th:text="${resource.subject}"></span>
+                </p>
+
+                <p>
+                  <strong>Category:</strong>
+                  <span th:text="${resource.category}"></span>
+                </p>
+
+                <p>
+                  <strong>Semester:</strong>
+                  <span th:text="${resource.semester}"></span>
+                </p>
+
+                <p>
+                  <strong>Department:</strong>
+                  <span th:text="${resource.department}"></span>
+                </p>
+
+                <p>
+                  <strong>File:</strong>
+                  <span th:text="${resource.fileName}"></span>
+                </p>
+              </div>
+
+              <hr />
+
+              <div class="d-flex flex-wrap gap-2">
+                <form
+                  th:action="@{/admin/approve/{id}(id=${resource.id})}"
+                  method="post"
+                >
+                  <button type="submit" class="btn btn-approve px-4">
+                    Approve
+                  </button>
+                </form>
+
+                <form
+                  th:action="@{/admin/reject/{id}(id=${resource.id})}"
+                  method="post"
+                >
+                  <button type="submit" class="btn btn-reject px-4">
+                    Reject
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Approved Resources -->
+      <h3 class="section-title">Approved Resources</h3>
+
+      <div
+        th:if="${#lists.isEmpty(approvedResources)}"
+        class="alert empty-message"
+      >
+        No approved resources available.
+      </div>
+
+      <div
+        class="content-card mb-5"
+        th:unless="${#lists.isEmpty(approvedResources)}"
+      >
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Subject</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr th:each="resource : ${approvedResources}">
+                <td th:text="${resource.title}"></td>
+
+                <td th:text="${resource.subject}"></td>
+
+                <td th:text="${resource.category}"></td>
+
+                <td>
+                  <span class="badge status-badge approved-badge">
+                    APPROVED
+                  </span>
+                </td>
+
+                <td>
+                  <form
+                    th:action="@{/admin/delete/{id}(id=${resource.id})}"
+                    method="post"
+                    onsubmit="
+                      return confirm(
+                        'Are you sure you want to delete this resource?',
+                      );
+                    "
+                  >
+                    <button type="submit" class="btn btn-delete btn-sm">
+                      Delete
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Rejected Resources -->
+      <h3 class="section-title">Rejected Resources</h3>
+
+      <div
+        th:if="${#lists.isEmpty(rejectedResources)}"
+        class="alert empty-message"
+      >
+        No rejected resources available.
+      </div>
+
+      <div
+        class="content-card mb-5"
+        th:unless="${#lists.isEmpty(rejectedResources)}"
+      >
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Subject</th>
+                <th>Category</th>
+                <th>Semester</th>
+                <th>Uploaded By</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr th:each="resource : ${rejectedResources}">
+                <td th:text="${resource.title}"></td>
+
+                <td th:text="${resource.subject}"></td>
+
+                <td th:text="${resource.category}"></td>
+
+                <td th:text="${resource.semester}"></td>
+
+                <td th:text="${resource.uploadedBy.email}"></td>
+
+                <td>
+                  <a
+                    th:href="@{/admin/download/{id}(id=${resource.id})}"
+                    class="btn btn-download btn-sm"
+                  >
+                    Download
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Registered Students and Faculty -->
+      <h3 class="section-title">Registered Students &amp; Faculty</h3>
+
+      <div class="content-card">
+        <div th:if="${users.isEmpty()}" class="alert empty-message mb-0">
+          No registered students or faculty members found.
+        </div>
+
+        <div class="table-responsive" th:unless="${users.isEmpty()}">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr th:each="user : ${users}">
+                <td th:text="${user.id}"></td>
+
+                <td th:text="${user.fullName}"></td>
+
+                <td th:text="${user.email}"></td>
+
+                <td>
+                  <span class="badge role-badge" th:text="${user.role}"></span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <p class="mb-0">© 2026 Academic Resource Hub. All Rights Reserved.</p>
+      </div>
+    </footer>
+  </body>
+</html>

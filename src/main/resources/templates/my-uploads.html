@@ -1,0 +1,229 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>My Uploads - Academic Resource Hub</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background-color: #f5f7fb;
+        font-family: Arial, sans-serif;
+        color: #333;
+      }
+
+      .navbar {
+        background-color: #173b70;
+        padding: 15px 0;
+      }
+
+      .navbar-brand {
+        font-weight: bold;
+        letter-spacing: 0.3px;
+      }
+
+      .home-btn {
+        background-color: white;
+        color: #173b70;
+        border: none;
+        font-weight: 600;
+        padding: 8px 20px;
+        border-radius: 7px;
+      }
+
+      .home-btn:hover {
+        background-color: #eaf1fb;
+        color: #173b70;
+      }
+
+      .page-title {
+        color: #173b70;
+        font-weight: 700;
+      }
+
+      .page-subtitle {
+        color: #6c757d;
+        font-size: 15px;
+      }
+
+      .content-card {
+        background-color: white;
+        border-radius: 14px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        border: none;
+      }
+
+      .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+      }
+
+      .table thead th {
+        background-color: #173b70;
+        color: white;
+        font-weight: 600;
+        padding: 15px;
+        white-space: nowrap;
+      }
+
+      .table tbody td {
+        padding: 15px;
+        color: #444;
+      }
+
+      .table tbody tr:hover {
+        background-color: #f5f8fd;
+      }
+
+      .status-badge {
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .pending {
+        background-color: #fff3cd;
+        color: #856404;
+      }
+
+      .approved {
+        background-color: #d1e7dd;
+        color: #0f5132;
+      }
+
+      .rejected {
+        background-color: #f8d7da;
+        color: #842029;
+      }
+
+      .empty-message {
+        background-color: #eaf1fb;
+        color: #173b70;
+        border: none;
+        border-radius: 10px;
+        padding: 20px;
+      }
+
+      .footer {
+        background-color: #122f59;
+        color: white;
+        padding: 18px 0;
+        text-align: center;
+        margin-top: 100px;
+      }
+
+      @media (max-width: 768px) {
+        .content-card {
+          padding: 15px;
+        }
+
+        .page-title {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="/"> Academic Resource Hub </a>
+
+        <a href="/" class="btn home-btn"> Home </a>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5 mb-5">
+      <div class="mb-4">
+        <h2 class="page-title">My Uploaded Resources</h2>
+
+        <p class="page-subtitle">
+          View and track the resources you have uploaded.
+        </p>
+      </div>
+
+      <!-- Empty Message -->
+      <div th:if="${myResources.isEmpty()}" class="alert empty-message">
+        <h5 class="mb-2">No uploads yet</h5>
+
+        <p class="mb-3">You haven't uploaded any resources yet.</p>
+
+        <a href="/upload" class="btn home-btn"> Upload a Resource </a>
+      </div>
+
+      <!-- Resources Table -->
+      <div class="content-card" th:unless="${myResources.isEmpty()}">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Subject</th>
+                <th>Semester</th>
+                <th>Category</th>
+                <th>Upload Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr th:each="resource : ${myResources}">
+                <td class="fw-semibold" th:text="${resource.title}"></td>
+
+                <td th:text="${resource.subject}"></td>
+
+                <td th:text="${resource.semester}"></td>
+
+                <td th:text="${resource.category}"></td>
+
+                <td
+                  th:text="${#temporals.format(resource.uploadedAt, 'dd-MM-yyyy HH:mm')}"
+                ></td>
+
+                <td>
+                  <span
+                    th:if="${resource.status == 'PENDING'}"
+                    class="badge status-badge pending"
+                  >
+                    Pending
+                  </span>
+
+                  <span
+                    th:if="${resource.status == 'APPROVED'}"
+                    class="badge status-badge approved"
+                  >
+                    Approved
+                  </span>
+
+                  <span
+                    th:if="${resource.status == 'REJECTED'}"
+                    class="badge status-badge rejected"
+                  >
+                    Rejected
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <p class="mb-0">© 2026 Academic Resource Hub. All Rights Reserved.</p>
+      </div>
+    </footer>
+  </body>
+</html>

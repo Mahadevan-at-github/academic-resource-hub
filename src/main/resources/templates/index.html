@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Academic Resource Hub</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background-color: #f5f7fb;
+        margin: 0;
+        color: #333;
+      }
+
+      /* Navigation Bar */
+      .navbar {
+        background: #173b70;
+        padding: 14px 7%;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+      }
+
+      .navbar-brand {
+        color: white;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+
+      .navbar-brand:hover {
+        color: #dceaff;
+      }
+
+      .nav-link {
+        color: white !important;
+        margin-left: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: 0.3s;
+      }
+
+      .nav-link:hover {
+        color: #a9d0ff !important;
+      }
+
+      .navbar-toggler {
+        border-color: rgba(255, 255, 255, 0.5);
+      }
+
+      .register-link {
+        background: white;
+        color: #173b70 !important;
+        border-radius: 6px;
+        padding: 8px 18px !important;
+        font-weight: 600;
+      }
+
+      .register-link:hover {
+        background: #e5efff;
+        color: #173b70 !important;
+      }
+
+      .dropdown-menu {
+        border: none;
+        border-radius: 10px;
+        padding: 10px;
+        min-width: 210px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .dropdown-item {
+        border-radius: 6px;
+        padding: 9px 12px;
+        font-size: 14px;
+      }
+
+      .dropdown-item:hover {
+        background-color: #eaf1fb;
+      }
+
+      /* Hero Section */
+      .hero {
+        background: linear-gradient(120deg, #173b70, #3978bd);
+        color: white;
+        text-align: center;
+        padding: 95px 20px 100px;
+      }
+
+      .hero h1 {
+        font-size: clamp(30px, 5vw, 46px);
+        font-weight: 750;
+        letter-spacing: -0.5px;
+      }
+
+      .hero p {
+        font-size: 17px;
+        margin-top: 18px;
+        color: #e4edfa;
+      }
+
+      .search-box {
+        max-width: 620px;
+        margin: 32px auto 0;
+      }
+
+      .search-box input {
+        border-radius: 9px 0 0 9px;
+        padding: 15px;
+        border: none;
+        box-shadow: none;
+      }
+
+      .search-box button {
+        border-radius: 0 9px 9px 0;
+        padding: 0 25px;
+        font-weight: 600;
+      }
+
+      .hero-button {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 11px 25px;
+        background: white;
+        color: #173b70;
+        text-decoration: none;
+        border-radius: 7px;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+
+      .hero-button:hover {
+        background: #e5efff;
+        color: #173b70;
+        transform: translateY(-2px);
+      }
+
+      /* Resource Categories */
+      .section {
+        padding: 70px 7%;
+      }
+
+      .section-title {
+        text-align: center;
+        color: #173b70;
+        font-weight: 750;
+        margin-bottom: 12px;
+      }
+
+      .section-subtitle {
+        text-align: center;
+        color: #6b7280;
+        margin-bottom: 42px;
+      }
+
+      .resource-card {
+        display: block;
+        background: white;
+        border-radius: 13px;
+        padding: 35px 20px;
+        text-align: center;
+        height: 100%;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.055);
+        transition: all 0.3s ease;
+        text-decoration: none;
+        border: 1px solid #edf0f5;
+      }
+
+      .resource-card:hover {
+        transform: translateY(-7px);
+        box-shadow: 0 12px 28px rgba(23, 59, 112, 0.13);
+        border-color: #c9ddf7;
+      }
+
+      .resource-icon {
+        font-size: 43px;
+        margin-bottom: 18px;
+      }
+
+      .resource-card h5 {
+        color: #173b70;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+
+      .resource-card p {
+        color: #6b7280;
+        font-size: 14px;
+        margin-bottom: 0;
+      }
+
+      /* About Section */
+      .action-section {
+        background: #eaf1fb;
+        text-align: center;
+        padding: 65px 20px;
+      }
+
+      .action-section h2 {
+        color: #173b70;
+        font-weight: 750;
+      }
+
+      .action-section p {
+        color: #596579;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.8;
+      }
+
+      /* Footer */
+      footer {
+        background: #122f59;
+        color: #dce6f5;
+        text-align: center;
+        padding: 23px 15px;
+        font-size: 14px;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 991px) {
+        .navbar {
+          padding: 14px 5%;
+        }
+
+        .nav-link {
+          margin-left: 0;
+          padding: 10px 0;
+        }
+
+        .register-link {
+          display: inline-block;
+          margin-top: 5px;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .hero {
+          padding: 70px 18px;
+        }
+
+        .hero p {
+          font-size: 15px;
+        }
+
+        .section {
+          padding: 50px 6%;
+        }
+
+        .search-box button {
+          padding: 0 15px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="/"> Academic Resource Hub </a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarMenu"
+          aria-controls="navbarMenu"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMenu">
+          <ul class="navbar-nav ms-auto align-items-lg-center">
+            <li class="nav-item">
+              <a class="nav-link" href="/">Home</a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" href="#resources">Resources</a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" href="#about">About</a>
+            </li>
+
+            <!-- Logged-out navigation -->
+            <li class="nav-item" th:if="${!loggedIn}">
+              <a class="nav-link" href="/login">Login</a>
+            </li>
+
+            <li class="nav-item" th:if="${!loggedIn}">
+              <a class="nav-link register-link" href="/register"> Register </a>
+            </li>
+
+            <!-- Logged-in account dropdown -->
+            <li class="nav-item dropdown" th:if="${loggedIn}">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="accountDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                My Account
+              </a>
+
+              <ul
+                class="dropdown-menu dropdown-menu-end"
+                aria-labelledby="accountDropdown"
+              >
+                <li>
+                  <span
+                    class="dropdown-item-text small text-muted"
+                    th:text="${userEmail}"
+                  ></span>
+                </li>
+
+                <li><hr class="dropdown-divider" /></li>
+
+                <li>
+                  <a class="dropdown-item" href="/resources">
+                    Browse Resources
+                  </a>
+                </li>
+
+                <li>
+                  <a class="dropdown-item" href="/upload"> Upload Resource </a>
+                </li>
+
+                <li>
+                  <a class="dropdown-item" href="/my-uploads"> My Uploads </a>
+                </li>
+
+                <li>
+                  <a class="dropdown-item" href="/profile"> My Profile </a>
+                </li>
+
+                <li th:if="${isAdmin}">
+                  <hr class="dropdown-divider" />
+                </li>
+
+                <li th:if="${isAdmin}">
+                  <a
+                    class="dropdown-item text-primary fw-semibold"
+                    href="/admin"
+                  >
+                    Admin Dashboard
+                  </a>
+                </li>
+
+                <li><hr class="dropdown-divider" /></li>
+
+                <li>
+                  <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="dropdown-item text-danger">
+                      Logout
+                    </button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <h1>Welcome to Academic Resource Hub</h1>
+
+        <p>
+          Your one-stop destination for academic notes, question papers and
+          learning materials.
+        </p>
+
+        <form action="/search" method="get" class="search-box">
+          <div class="input-group">
+            <input
+              type="text"
+              name="keyword"
+              class="form-control"
+              placeholder="Search for study materials..."
+              aria-label="Search academic resources"
+              required
+            />
+
+            <button type="submit" class="btn btn-light">Search</button>
+          </div>
+        </form>
+
+        <a href="/resources" class="hero-button"> Browse All Resources </a>
+      </div>
+    </section>
+
+    <!-- Resource Categories -->
+    <section class="section" id="resources">
+      <div class="container-fluid">
+        <h2 class="section-title">Explore Academic Resources</h2>
+
+        <p class="section-subtitle">
+          Find the study materials you need, all in one place.
+        </p>
+
+        <div class="row g-4">
+          <div class="col-md-3 col-sm-6">
+            <a
+              href="/resources/category?category=Study%20Notes"
+              class="resource-card"
+            >
+              <div class="resource-icon">📚</div>
+              <h5>Study Notes</h5>
+              <p>Access subject-wise study notes.</p>
+            </a>
+          </div>
+
+          <div class="col-md-3 col-sm-6">
+            <a
+              href="/resources/category?category=Question%20Papers"
+              class="resource-card"
+            >
+              <div class="resource-icon">📝</div>
+              <h5>Question Papers</h5>
+              <p>Find previous year question papers.</p>
+            </a>
+          </div>
+
+          <div class="col-md-3 col-sm-6">
+            <a
+              href="/resources/category?category=Presentations"
+              class="resource-card"
+            >
+              <div class="resource-icon">📊</div>
+              <h5>Presentations</h5>
+              <p>Explore academic presentations.</p>
+            </a>
+          </div>
+
+          <div class="col-md-3 col-sm-6">
+            <a
+              href="/resources/category?category=Reference%20Materials"
+              class="resource-card"
+            >
+              <div class="resource-icon">📖</div>
+              <h5>Reference Materials</h5>
+              <p>Discover additional learning resources.</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="action-section" id="about">
+      <div class="container">
+        <h2>Learn. Share. Grow.</h2>
+
+        <p class="mt-3">
+          A centralized platform where students and faculty can share and access
+          academic resources. Discover useful learning materials and contribute
+          to a collaborative academic community.
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p class="mb-0">© 2026 Academic Resource Hub. All Rights Reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

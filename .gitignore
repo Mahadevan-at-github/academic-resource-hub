@@ -1,0 +1,26 @@
+
+# Maven build files
+target/
+
+# Local uploaded academic documents
+uploads/
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+
+# Local application configuration
+application-local.properties
+
+# IDE files
+.vscode/
+.idea/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
