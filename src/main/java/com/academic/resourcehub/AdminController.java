@@ -5,6 +5,7 @@ import com.academic.resourcehub.entity.Resource;
 import com.academic.resourcehub.entity.User;
 import com.academic.resourcehub.repository.ResourceRepository;
 import com.academic.resourcehub.repository.UserRepository;
+import com.academic.resourcehub.service.SupabaseStorageService;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -12,8 +13,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 
 @Controller
@@ -23,11 +22,16 @@ public class AdminController {
 
     private final ResourceRepository resourceRepository;
     private final UserRepository userRepository;
+    private final SupabaseStorageService storageService;
 
-    public AdminController(ResourceRepository resourceRepository,
-                           UserRepository userRepository) {
+    public AdminController(
+            ResourceRepository resourceRepository,
+            UserRepository userRepository,
+            SupabaseStorageService storageService) {
+
         this.resourceRepository = resourceRepository;
         this.userRepository = userRepository;
+        this.storageService = storageService;
     }
 
     @GetMapping
@@ -39,7 +43,7 @@ public class AdminController {
         model.addAttribute("approvedResources",
                 resourceRepository.findByStatus("APPROVED"));
 
-         model.addAttribute("rejectedResources",
+        model.addAttribute("rejectedResources",
                 resourceRepository.findByStatus("REJECTED"));
 
         model.addAttribute("rejectedCount",
@@ -47,8 +51,8 @@ public class AdminController {
 
         model.addAttribute("users",
                 userRepository.findAll().stream()
-                    .filter(user -> user.getRole() != User.Role.ADMIN)
-                    .toList());
+                        .filter(user -> user.getRole() != User.Role.ADMIN)
+                        .toList());
 
         model.addAttribute("totalUsers",
                 userRepository.count() - userRepository.findAll().stream()
@@ -103,7 +107,7 @@ public class AdminController {
         return "redirect:/admin";
     }
 
-    // Delete a resource and its uploaded file
+    // Delete a resource and its cloud file
     @PostMapping("/delete/{id}")
     public String deleteResource(
             @PathVariable Long id,
@@ -114,16 +118,17 @@ public class AdminController {
                         new IllegalArgumentException("Resource not found"));
 
         try {
-            Path filePath = Paths.get(resource.getFilePath())
-                    .toAbsolutePath()
-                    .normalize();
+            String objectKey = resource.getFilePath();
 
-            Path uploadDirectory = Paths.get("uploads")
-                    .toAbsolutePath()
-                    .normalize();
+            // Older resources may still have local file paths.
+            // New cloud uploads use relative object keys.
+            boolean isCloudObjectKey = objectKey != null
+                    && !Paths.get(objectKey).isAbsolute()
+                    && !objectKey.startsWith("uploads/")
+                    && !objectKey.startsWith("uploads\\");
 
-            if (filePath.startsWith(uploadDirectory)) {
-                Files.deleteIfExists(filePath);
+            if (isCloudObjectKey) {
+                storageService.deleteFile(objectKey);
             }
 
             resourceRepository.delete(resource);

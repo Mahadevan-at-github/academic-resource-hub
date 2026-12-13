@@ -5,19 +5,15 @@ import com.academic.resourcehub.entity.Resource;
 import com.academic.resourcehub.entity.User;
 import com.academic.resourcehub.repository.UserRepository;
 import com.academic.resourcehub.service.ResourceService;
+import com.academic.resourcehub.service.SupabaseStorageService;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
-
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 @Controller
@@ -25,14 +21,16 @@ public class ResourceController {
 
     private final ResourceService resourceService;
     private final UserRepository userRepository;
+    private final SupabaseStorageService storageService;
 
-    private final Path uploadDirectory =
-            Paths.get("uploads").toAbsolutePath().normalize();
+    public ResourceController(
+            ResourceService resourceService,
+            UserRepository userRepository,
+            SupabaseStorageService storageService) {
 
-    public ResourceController(ResourceService resourceService,
-                              UserRepository userRepository) {
         this.resourceService = resourceService;
         this.userRepository = userRepository;
+        this.storageService = storageService;
     }
 
     // Display upload page
@@ -54,6 +52,8 @@ public class ResourceController {
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
 
+        String objectKey = null;
+
         try {
             if (file.isEmpty()) {
                 redirectAttributes.addFlashAttribute(
@@ -63,7 +63,8 @@ public class ResourceController {
 
             if (file.getSize() > 20 * 1024 * 1024) {
                 redirectAttributes.addFlashAttribute(
-                        "errorMessage", "File size must not exceed 20 MB!");
+                        "errorMessage",
+                        "File size must not exceed 20 MB!");
                 return "redirect:/upload";
             }
 
@@ -72,9 +73,11 @@ public class ResourceController {
             if (originalFileName == null ||
                     !originalFileName.matches(
                             "(?i).+\\.(pdf|doc|docx|ppt|pptx)$")) {
+
                 redirectAttributes.addFlashAttribute(
                         "errorMessage",
                         "Only PDF, DOC, DOCX, PPT and PPTX files are allowed!");
+
                 return "redirect:/upload";
             }
 
@@ -82,30 +85,32 @@ public class ResourceController {
                     .orElseThrow(() ->
                             new IllegalStateException("User not found"));
 
-            Files.createDirectories(uploadDirectory);
+            // Create a unique cloud storage object key
+            String safeFileName = originalFileName
+                    .replace("\\", "/");
 
-            String storedFileName = UUID.randomUUID() + "_" +
-                    Paths.get(originalFileName).getFileName();
+            safeFileName = safeFileName.substring(
+                    safeFileName.lastIndexOf("/") + 1);
 
-            Path destination = uploadDirectory.resolve(storedFileName)
-                    .normalize();
+            objectKey = UUID.randomUUID() + "_" + safeFileName;
 
-            if (!destination.startsWith(uploadDirectory)) {
-                throw new IOException("Invalid file path");
-            }
+            // Upload file to Supabase cloud storage
+            storageService.uploadFile(file, objectKey);
 
-            Files.copy(file.getInputStream(), destination,
-                    StandardCopyOption.REPLACE_EXISTING);
-
+            // Save resource details in the database
             Resource resource = new Resource();
+
             resource.setTitle(title);
             resource.setDescription(description);
             resource.setSubject(subject);
             resource.setSemester(semester);
             resource.setDepartment(department);
             resource.setCategory(category);
-            resource.setFileName(originalFileName);
-            resource.setFilePath(destination.toString());
+            resource.setFileName(safeFileName);
+
+            // Store the cloud object key instead of a local file path
+            resource.setFilePath(objectKey);
+
             resource.setUploadedBy(user);
             resource.setStatus("PENDING");
 
@@ -117,9 +122,21 @@ public class ResourceController {
 
             return "redirect:/upload";
 
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
+
+            // Remove uploaded cloud file if database saving fails
+            if (objectKey != null) {
+                try {
+                    storageService.deleteFile(objectKey);
+                } catch (RuntimeException ignored) {
+                    // Preserve the original upload error
+                }
+            }
+
             redirectAttributes.addFlashAttribute(
-                    "errorMessage", "File upload failed. Please try again.");
+                    "errorMessage",
+                    "File upload failed. Please try again.");
+
             return "redirect:/upload";
         }
     }
